@@ -933,7 +933,7 @@ export const CONFIG = {
       links: [
         { label: 'Instagram', url: 'https://www.instagram.com/artistic_brains_/' },
         { label: 'LinkedIn', url: 'https://www.linkedin.com/in/apoorva-gramle-882a32209/' },
-        { label: 'GitHub', url: 'https://github.com/apoorvagramle' },
+        { label: 'GitHub', url: 'https://github.com/AppsGramle' },
       ],
     },
 

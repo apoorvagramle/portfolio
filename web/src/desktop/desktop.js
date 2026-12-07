@@ -838,8 +838,15 @@ export class Desktop {
     for (const it of P.experience.items) {
       this.txt(it.when, railX + 28, cy, { size: 14, color: C.muted });
       this.txt(it.what, railX + 28, cy + 28, { size: 18, w: 700 });
-      const end = this.para(it.blurb, railX + 28, cy + 54, Math.min(w - 40, 580),
+      let end = this.para(it.blurb, railX + 28, cy + 54, Math.min(w - 40, 580),
         { size: 15, color: C.body, lh: 23 });
+      // Session 87: optional résumé bullets under the blurb.
+      for (const pt of it.points ?? []) {
+        end += 10;
+        this.txt('•', railX + 30, end, { size: 15, color: C.muted });
+        end = this.para(pt, railX + 48, end, Math.min(w - 60, 560),
+          { size: 15, color: C.body, lh: 23 });
+      }
       dots.push({ y: cy - 5, current: !!it.current });
       cy = end + 28;
     }
