@@ -126,7 +126,7 @@ class HouseLoader {
     this.counts = new Uint32Array(SORT_BUCKETS + 1);
     this.m = 0;
     this.depth = new Float32Array(H.n);
-    this.q = 0.85;              // render scale; drops if the machine can't hold the frame rate
+    this.q = 1;                 // render scale (Session 88: full resolution, always)
     this._n = 0;
     this.yaw = 0.75;
     this.fit = this.fit.bind(this);
@@ -137,7 +137,9 @@ class HouseLoader {
   }
 
   fit() {
-    const dpr = Math.min(1.25, devicePixelRatio || 1) * (this.q ?? 1);
+    // Session 88: was capped at 1.25 (x0.85), so on retina/phone screens the
+    // very first thing anyone saw was drawn at about half resolution.
+    const dpr = Math.min(2, devicePixelRatio || 1) * (this.q ?? 1);
     this.canvas.width = Math.round(innerWidth * dpr);
     this.canvas.height = Math.round(innerHeight * dpr);
     this.W = this.canvas.width; this.H = this.canvas.height;
@@ -181,9 +183,13 @@ class HouseLoader {
     if (!this.reduced && rawDt > 0) {
       this._ema = this._ema == null ? rawDt : this._ema * 0.9 + rawDt * 0.1;
       if (this._n > 30 && !this.half) {
-        if (this._ema > (this.q <= 0.5 ? 0.05 : 0.034)) {
+        // Session 88: never shrink the canvas. The slow frames here are the
+        // model parse blocking the thread, which a smaller canvas doesn't fix;
+        // it only made the loader blurry. A machine that is truly struggling
+        // gets the halved frame rate instead.
+        if (this._ema > 0.05) {
           this._ema = null; this._n = 0;
-          if (this.q > 0.5) { this.q = Math.max(0.5, this.q - 0.25); this.fit(); } else this.half = true;
+          this.half = true;
         }
       }
     }

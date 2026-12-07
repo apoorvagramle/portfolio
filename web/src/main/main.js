@@ -1579,7 +1579,7 @@ function showThought(text, hold = 3.2) {
 // ---------------------------------------------------------------------------
 let last = performance.now();
 let fps = 60, warmup = 3;
-let slowEma = 16, slowN = 0, resScaleNow = 1;
+let slowEma = 16, slowN = 0, fastN = 0, resScaleNow = 1, readyAt = 0;
 
 /** One simulation step. Split out from rendering so it can be driven
  *  deterministically from the console or a test:  MERAGHAR.step(1/60). */
@@ -1674,10 +1674,24 @@ renderer.setAnimationLoop(() => {
   // Adaptive resolution: if frames stay slow (the main driver of poor INP,
   // since a click's response waits for the next frame), shrink the canvas
   // a step at a time instead of staying at full resolution forever.
+  //
+  // Session 88: this used to fire in the first seconds after the loader lifted,
+  // when every machine is slow (shaders compiling, textures uploading), so
+  // nearly everyone was dropped to a blurry canvas and never brought back.
+  // Now: ignore the first 6 s, only react to genuinely poor frame rates
+  // (under ~25 fps, sustained), step down at most to 0.85, and step back up
+  // to full resolution once frames are fast again.
   if (ready) {
-    if (rawMs > 0 && rawMs < 250) {
+    if (!readyAt) readyAt = now;
+    if (now - readyAt > 6000 && rawMs > 0 && rawMs < 250) {
       slowEma = slowEma * 0.9 + rawMs * 0.1;
-      if (++slowN > 45 && slowEma > 26) { slowN = 0; slowEma = 16; setResolutionScale(resScaleNow -= 0.15); }
+      if (++slowN > 90 && slowEma > 40 && resScaleNow > 0.85) {
+        slowN = 0; fastN = 0; slowEma = 16;
+        resScaleNow = setResolutionScale(Math.max(0.85, resScaleNow - 0.15));
+      } else if (slowEma < 20 && resScaleNow < 1 && ++fastN > 240) {
+        fastN = 0; slowN = 0;
+        resScaleNow = setResolutionScale(1);
+      }
     }
   }
   if (ready) step(dt);

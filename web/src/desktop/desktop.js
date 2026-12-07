@@ -17,7 +17,9 @@ import { PORTFOLIO as P } from '../portfolio/portfolio.js';
 import { playSfx } from '../sfx/sfx.js';
 
 export const VW = 1600, VH = 720;   // layout units
-const SCALE = 1.28;                 // canvas pixels per layout unit
+// Session 88: was 1.28. At 2x the monitor texture (3200x1440) has enough
+// pixels for the screen to stay sharp leaned-in on a 1080p/retina display.
+const SCALE = 2;                    // canvas pixels per layout unit
 const BAR = 44;                     // taskbar height
 const BOOT_TIME = 2.0;              // seconds from power-on to desktop
 
@@ -733,6 +735,8 @@ export class Desktop {
       const img = this.resumeImg;
       const sh = sw * (img.height / img.width);
       this.rect(sheetX, sy, sw, sh, '#fdfcfa', '#d3d0cb');
+      this.g.imageSmoothingEnabled = true;
+      this.g.imageSmoothingQuality = 'high';
       this.g.drawImage(img, sheetX, sy, sw, sh);
       const note = 'Download opens the PDF itself.';
       this.txt(note, x, sy + sh + 30, { size: 14, color: C.muted });

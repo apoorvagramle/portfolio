@@ -28,7 +28,9 @@ function targetPixelRatio() {
 let resScale = 1;
 let _renderer = null;
 export function setResolutionScale(s) {
-  const next = Math.max(0.5, Math.min(1, s));
+  // Session 88: floor raised from 0.5. Half resolution read as "low quality";
+  // 0.85 is the lowest step that still looks sharp.
+  const next = Math.max(0.85, Math.min(1, s));
   if (next === resScale || !_renderer) return resScale;
   resScale = next;
   _renderer.setPixelRatio(targetPixelRatio());
@@ -52,7 +54,10 @@ export function setResolutionScale(s) {
 // Dropping the log depth buffer brings back the z-fighting it exists to fix
 // (siding over wall skin, roof deck under fascia) unless the depth range is
 // tightened to compensate — same near/far the spec doc landed on.
-const LOW_END = (navigator.hardwareConcurrency ?? 4) <= 4;
+// Session 88: was `<= 4`, which also caught iPhones and most laptops (many
+// report exactly 4) and switched antialiasing OFF for them: jagged voxel
+// edges from the first frame. Only genuinely weak (<= 2 core) machines now.
+const LOW_END = (navigator.hardwareConcurrency ?? 4) <= 2;
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({

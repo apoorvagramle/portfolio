@@ -893,7 +893,7 @@ export const CONFIG = {
     // supersamples that away. 1.25 balances sharpness against input latency
     // (INP); main.js also shrinks the canvas adaptively if frames run slow.
     // Add ?lowres to the URL to force 1x.
-    superSample:    1.25,
+    superSample:    1.5,     // Session 88: was 1.25 — looks come first
     maxPixelRatio:  2,
 
     // Depth precision for surfaces that sit almost on top of each other.
